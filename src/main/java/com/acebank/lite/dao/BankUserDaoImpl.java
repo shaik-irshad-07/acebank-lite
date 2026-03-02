@@ -14,6 +14,7 @@ import java.util.Optional;
 import lombok.extern.java.Log;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -321,6 +322,75 @@ public class BankUserDaoImpl implements BankUserDao {
             }
         }
         return BigDecimal.ZERO;
+    }
+
+    @Override
+    public Optional<Integer> getUserIdByEmail(String email) throws SQLException {
+        String sql = "SELECT USER_ID FROM USERS WHERE EMAIL = ?";
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, email);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(rs.getInt("USER_ID"));
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public void savePasswordResetToken(int userId, String token, LocalDateTime expiresAt) throws SQLException {
+        String deleteSql = "DELETE FROM PASSWORD_RESET_TOKENS WHERE USER_ID = ?";
+        String insertSql = "INSERT INTO PASSWORD_RESET_TOKENS (USER_ID, TOKEN, EXPIRES_AT) VALUES (?, ?, ?)";
+        try (Connection conn = getConnection()) {
+            try (PreparedStatement del = conn.prepareStatement(deleteSql)) {
+                del.setInt(1, userId);
+                del.executeUpdate();
+            }
+            try (PreparedStatement ins = conn.prepareStatement(insertSql)) {
+                ins.setInt(1, userId);
+                ins.setString(2, token);
+                ins.setTimestamp(3, Timestamp.valueOf(expiresAt));
+                ins.executeUpdate();
+            }
+        }
+    }
+
+    @Override
+    public Optional<Integer> getUserIdByValidResetToken(String token) throws SQLException {
+        String sql = "SELECT USER_ID FROM PASSWORD_RESET_TOKENS WHERE TOKEN = ? AND EXPIRES_AT > NOW()";
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, token);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(rs.getInt("USER_ID"));
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public boolean updatePasswordByUserId(int userId, String passwordHash) throws SQLException {
+        String sql = "UPDATE USERS SET PASSWORD_HASH = ? WHERE USER_ID = ?";
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, passwordHash);
+            ps.setInt(2, userId);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    @Override
+    public void deletePasswordResetToken(String token) throws SQLException {
+        String sql = "DELETE FROM PASSWORD_RESET_TOKENS WHERE TOKEN = ?";
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, token);
+            ps.executeUpdate();
+        }
     }
 
 

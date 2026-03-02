@@ -33,10 +33,16 @@ public class Login extends HttpServlet {
 
         String accStr = request.getParameter("accountNumber");
         String password = request.getParameter("password");
+        String redirectAfterLogin = request.getParameter("redirect");
 //        String rememberMe = request.getParameter("rememberMe");
 
         try {
-            int accountNo = Integer.parseInt(accStr);
+            int accountNo = Integer.parseInt(accStr == null ? "" : accStr.trim());
+            if (password == null) {
+                response.sendRedirect("login.jsp?error=invalid");
+                return;
+            }
+            password = password.trim();
 
             // 1. Authenticate via Service
             Optional<LoginResult> loginResultOpt = bankService.authenticate(accountNo, password);
@@ -64,9 +70,11 @@ public class Login extends HttpServlet {
 
 //                request.getRequestDispatcher("/WEB-INF/views/Home.jsp").forward(request, response);
 
-                // PRG Pattern
-                // REDIRECT: Tells browser "Go to /home using GET"
-                response.sendRedirect(request.getContextPath() + "/home");
+                String target = "/home";
+                if ("/loans".equals(redirectAfterLogin) || "loans".equalsIgnoreCase(redirectAfterLogin)) {
+                    target = "/loans";
+                }
+                response.sendRedirect(request.getContextPath() + target);
             } else {
                 log.warning("Authentication failed for account: " + accStr);
                 response.sendRedirect("LoginFail.jsp");

@@ -7,9 +7,11 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 // This defines the "Restricted Area." Any request to /home, /Withdraw, or /Transfer must pass through this guard first.
-@WebFilter(urlPatterns = {"/home", "/Withdraw", "/Transfer", "/getStatement", "/WEB-INF/views/*"})
+@WebFilter(urlPatterns = {"/home", "/Withdraw", "/Transfer", "/getStatement", "/loans", "/applyLoan", "/WEB-INF/views/*"})
 public class AuthFilter implements Filter {
 
     @Override
@@ -30,8 +32,13 @@ public class AuthFilter implements Filter {
             chain.doFilter(request, response);
         } else {
             // User is not logged in, kick them back to the login page
-            // We use a query param so the Login page can show a "Please login first" message
-            httpResponse.sendRedirect("login.jsp?error=unauthorized");
+            String requestPath = httpRequest.getRequestURI().substring(httpRequest.getContextPath().length());
+            String redirectTarget = "/home";
+            if ("/loans".equals(requestPath) || "/applyLoan".equals(requestPath)) {
+                redirectTarget = "/loans";
+            }
+            String encodedTarget = URLEncoder.encode(redirectTarget, StandardCharsets.UTF_8);
+            httpResponse.sendRedirect(httpRequest.getContextPath() + "/login.jsp?error=unauthorized&redirect=" + encodedTarget);
         }
     }
 

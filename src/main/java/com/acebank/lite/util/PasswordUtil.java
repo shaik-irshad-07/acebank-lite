@@ -11,9 +11,16 @@ public class PasswordUtil {
 
     // Check that a plain text password matches a previously hashed one
     public static boolean checkPassword(String plainTextPassword, String hashedPassword) {
-        if (hashedPassword == null || !hashedPassword.startsWith("$2a$")) {
+        if (plainTextPassword == null || hashedPassword == null) {
             return false;
         }
-        return BCrypt.checkpw(plainTextPassword, hashedPassword);
+
+        // Support common BCrypt prefixes across environments.
+        if (hashedPassword.startsWith("$2a$") || hashedPassword.startsWith("$2b$") || hashedPassword.startsWith("$2y$")) {
+            return BCrypt.checkpw(plainTextPassword, hashedPassword);
+        }
+
+        // Legacy fallback for non-hashed password rows.
+        return plainTextPassword.equals(hashedPassword);
     }
 }

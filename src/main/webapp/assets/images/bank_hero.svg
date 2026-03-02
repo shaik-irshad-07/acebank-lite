@@ -1,0 +1,37 @@
+<svg width="600" height="500" viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg">
+
+    <!-- Background Circle -->
+    <circle cx="300" cy="250" r="200" fill="url(#grad1)" opacity="0.15"/>
+
+    <defs>
+        <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#00f2ff;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#7000ff;stop-opacity:1" />
+        </linearGradient>
+    </defs>
+
+    <!-- Bank Building -->
+    <rect x="200" y="200" width="200" height="150" rx="10" fill="#111" stroke="#00f2ff" stroke-width="3"/>
+    <polygon points="180,200 300,140 420,200" fill="#7000ff" opacity="0.8"/>
+
+    <!-- Columns -->
+    <rect x="230" y="220" width="20" height="100" fill="#00f2ff"/>
+    <rect x="280" y="220" width="20" height="100" fill="#00f2ff"/>
+    <rect x="330" y="220" width="20" height="100" fill="#00f2ff"/>
+
+    <!-- Door -->
+    <rect x="280" y="270" width="40" height="80" fill="#000" stroke="#00f2ff" stroke-width="2"/>
+
+    <!-- Coins -->
+    <circle cx="150" cy="330" r="25" fill="#00f2ff"/>
+    <text x="142" y="337" font-size="20" fill="#000" font-weight="bold">$</text>
+
+    <circle cx="460" cy="330" r="25" fill="#7000ff"/>
+    <text x="452" y="337" font-size="20" fill="#fff" font-weight="bold">$</text>
+
+    <!-- Card -->
+    <rect x="380" y="180" width="120" height="70" rx="10" fill="#111" stroke="#7000ff" stroke-width="2"/>
+    <rect x="395" y="200" width="90" height="10" fill="#00f2ff"/>
+    <rect x="395" y="220" width="60" height="8" fill="#7000ff"/>
+
+</svg>

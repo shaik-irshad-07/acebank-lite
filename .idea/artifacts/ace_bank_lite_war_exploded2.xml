@@ -1,0 +1,28 @@
+<component name="ArtifactManager">
+  <artifact type="exploded-war" name="ace-bank-lite:war exploded2">
+    <output-path>$PROJECT_DIR$/out/artifacts/ace_bank_lite_war_exploded2</output-path>
+    <root id="root">
+      <element id="directory" name="WEB-INF">
+        <element id="directory" name="classes">
+          <element id="module-output" name="ace-bank-lite" />
+        </element>
+        <element id="directory" name="lib">
+          <element id="library" level="project" name="Maven: org.eclipse.angus:jakarta.mail:2.0.5" />
+          <element id="library" level="project" name="Maven: jakarta.activation:jakarta.activation-api:2.1.4" />
+          <element id="library" level="project" name="Maven: org.eclipse.angus:angus-activation:2.0.3" />
+          <element id="library" level="project" name="Maven: org.apache.commons:commons-lang3:3.19.0" />
+          <element id="library" level="project" name="Maven: org.yaml:snakeyaml:2.5" />
+          <element id="library" level="project" name="Maven: com.mysql:mysql-connector-j:8.4.0" />
+          <element id="library" level="project" name="Maven: com.google.protobuf:protobuf-java:3.25.1" />
+          <element id="library" level="project" name="Maven: jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api:3.0.0" />
+          <element id="library" level="project" name="Maven: jakarta.el:jakarta.el-api:5.0.0" />
+          <element id="library" level="project" name="Maven: org.glassfish.web:jakarta.servlet.jsp.jstl:3.0.1" />
+          <element id="library" level="project" name="Maven: org.mindrot:jbcrypt:0.4" />
+          <element id="library" level="project" name="Maven: org.mybatis:mybatis:3.5.19" />
+        </element>
+      </element>
+      <element id="javaee-facet-resources" facet="ace-bank-lite/web/Web" />
+      <element id="javaee-facet-resources" facet="ace-bank-lite/web/Web2" />
+    </root>
+  </artifact>
+</component>

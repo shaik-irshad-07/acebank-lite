@@ -1,69 +1,42 @@
 package com.acebank.lite.util;
 
-import jakarta.mail.*;
-import jakarta.mail.internet.InternetAddress;
-import jakarta.mail.internet.MimeMessage;
-import lombok.extern.java.Log;
-
 import java.util.Properties;
-import java.util.concurrent.CompletableFuture;
+import jakarta.mail.*;
+import jakarta.mail.internet.*;
 
-@Log
 public class MailUtil {
 
-    public static void sendMailAsync(String recipient, String subject, String body) {
-        CompletableFuture.runAsync(() -> {
-            try {
-                sendMail(recipient, subject, body);
-            } catch (Exception e) {
-                log.warning("Background email failed: " + e.getMessage());
-            }
-        });
-    }
+    public static void sendMail(String to, String subject, String messageText) throws Exception {
 
-    public static boolean sendMail(final String recipient, String subject, String body) {
-        log.info("Attempting to send email to: " + recipient);
+        final String fromEmail = ConfigLoader.getProperty(ConfigKeys.MAIL_ADDR);
+        final String password = ConfigLoader.getProperty(ConfigKeys.MAIL_PWD);
 
-        try {
-            Session session = Session.getInstance(getSmtpConfig(), new Authenticator() {
-                @Override
-                protected PasswordAuthentication getPasswordAuthentication() {
-                    return new PasswordAuthentication(
-                            ConfigLoader.getProperty(ConfigKeys.MAIL_ADDR),
-                            ConfigLoader.getProperty(ConfigKeys.MAIL_PWD)
-                    );
-                }
-            });
-
-            Message message = new MimeMessage(session);
-            String fromAddr = ConfigLoader.getProperty(ConfigKeys.MAIL_ADDR);
-
-            message.setFrom(new InternetAddress(fromAddr, "AceBank Support"));
-            message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(recipient));
-            message.setSubject(subject);
-            message.setText(body);
-
-            Transport.send(message);
-            log.info("Email sent successfully to " + recipient);
-            return true;
-
-        } catch (Exception e) {
-            log.severe("Failed to send email: " + e.getMessage());
-            return false;
+        if (fromEmail == null || password == null) {
+            throw new IllegalStateException("Mail configuration is missing");
         }
-    }
 
-    private static Properties getSmtpConfig() {
         Properties props = new Properties();
+        props.put("mail.smtp.host", ConfigLoader.getProperty(ConfigKeys.MAIL_SMTP_HOST));
+        props.put("mail.smtp.port", ConfigLoader.getProperty(ConfigKeys.MAIL_SMTP_PORT));
+        props.put("mail.smtp.auth", ConfigLoader.getProperty(ConfigKeys.MAIL_SMTP_AUTH));
+        props.put("mail.smtp.starttls.enable", ConfigLoader.getProperty(ConfigKeys.MAIL_SMTP_STARTTLS));
+        props.put("mail.smtp.connection-timeout", ConfigLoader.getProperty(ConfigKeys.MAIL_SMTP_CONN_TIMEOUT));
+        props.put("mail.smtp.timeout", ConfigLoader.getProperty(ConfigKeys.MAIL_SMTP_TIMEOUT));
 
-        // Mapping keys from ConfigKeys to the Properties object
-        props.put(ConfigKeys.MAIL_SMTP_HOST, ConfigLoader.getProperty(ConfigKeys.MAIL_SMTP_HOST));
-        props.put(ConfigKeys.MAIL_SMTP_PORT, ConfigLoader.getProperty(ConfigKeys.MAIL_SMTP_PORT));
-        props.put(ConfigKeys.MAIL_SMTP_AUTH, ConfigLoader.getProperty(ConfigKeys.MAIL_SMTP_AUTH));
-        props.put(ConfigKeys.MAIL_SMTP_STARTTLS, ConfigLoader.getProperty(ConfigKeys.MAIL_SMTP_STARTTLS));
-        props.put(ConfigKeys.MAIL_SMTP_CONN_TIMEOUT, ConfigLoader.getProperty(ConfigKeys.MAIL_SMTP_CONN_TIMEOUT));
-        props.put(ConfigKeys.MAIL_SMTP_TIMEOUT, ConfigLoader.getProperty(ConfigKeys.MAIL_SMTP_TIMEOUT));
+        Session session = Session.getInstance(props,
+                new Authenticator() {
+                    protected PasswordAuthentication getPasswordAuthentication() {
+                        return new PasswordAuthentication(fromEmail, password);
+                    }
+                });
 
-        return props;
+        Message message = new MimeMessage(session);
+        message.setFrom(new InternetAddress(fromEmail));
+        message.setRecipients(Message.RecipientType.TO,
+                InternetAddress.parse(to));
+        message.setSubject(subject);
+        message.setText(messageText);
+
+        Transport.send(message);
     }
 }

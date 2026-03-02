@@ -7,12 +7,14 @@ import com.acebank.lite.models.ServiceResponse;
 import com.acebank.lite.models.Transaction;
 import com.acebank.lite.models.User;
 
+
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
 public interface BankService {
+
     Optional<LoginResult> authenticate(int accountNo, String password) throws SQLException;
 
     boolean changePassword(int accountNo, String oldPlain, String newPlain) throws SQLException;
@@ -31,5 +33,10 @@ public interface BankService {
 
     public boolean recoverAccount(String email);
 
-    public boolean applyForLoan(String firstName, String email, String loanType);
+    boolean sendPasswordResetLink(String email, String baseResetUrl);
+
+    boolean resetPasswordWithToken(String token, String newPlainPassword);
+
+    boolean applyForLoan(Integer userId, String loanType, double amount, double interestRate,
+                         String applicantName, String email, String address, String aadhaarNo, String purpose);
 }

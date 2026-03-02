@@ -1,0 +1,586 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [ 2 0 R 4 0 R 6 0 R 8 0 R 10 0 R ] /Count 5 >>
+endobj
+3 0 obj
+<< /Length 2980 >>
+stream
+BT
+/F1 11 Tf
+14 TL
+40 802 Td
+(AceBank Lite - Project Explanation and Viva Notes) Tj
+T*
+() Tj
+T*
+(**Date:** 2026-02-27) Tj
+T*
+() Tj
+T*
+(**Scope:** Entire project structure + backend explanation, including logic and why it is used.) Tj
+T*
+(Secrets in configs are redacted.) Tj
+T*
+() Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(**Project Structure \(Top Level\)**) Tj
+T*
+(? `pom.xml`: Maven build file that defines dependencies \(Servlet API, JDBC, BCrypt, Mail,) Tj
+T*
+(etc.\), plugins, and packaging.) Tj
+T*
+(? `src/main/java`: All backend Java code \(controllers, service layer, DAO layer, models, utils,) Tj
+T*
+(filters\).) Tj
+T*
+(? `src/main/resources`: Configuration and SQL resources used by the backend at runtime.) Tj
+T*
+(? `src/main/webapp`: JSP views, CSS, and web.xml for the web layer.) Tj
+T*
+(? `target`: Maven build output. Generated automatically and not edited by hand.) Tj
+T*
+() Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(**Backend Architecture \(Why This Structure Is Used\)**) Tj
+T*
+(? Controllers handle HTTP requests and decide what to do next. This keeps request/response) Tj
+T*
+(logic in one place.) Tj
+T*
+(? Service layer enforces business rules \(validation, daily limits, account rules\) and calls) Tj
+T*
+(DAOs. This prevents rules from being duplicated in many controllers.) Tj
+T*
+(? DAO layer executes SQL and handles database interactions. This keeps DB logic separated and) Tj
+T*
+(testable.) Tj
+T*
+(? Models carry data between layers without exposing DB ResultSets or raw maps.) Tj
+T*
+(? Utilities \(config, mail, password, DB connection\) centralize common logic and avoid) Tj
+T*
+(duplication.) Tj
+T*
+(? Filter protects sensitive pages without requiring every controller to re-check login.) Tj
+T*
+() Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(**Backend Code Explanation by Package**) Tj
+T*
+() Tj
+T*
+(**Controllers**) Tj
+T*
+(? `src/main/java/com/acebank/lite/controllers/Home.java`) Tj
+T*
+(- Logic: Single dashboard endpoint for GET \(render\) and POST \(actions: deposit, withdraw,) Tj
+T*
+(transfer\).) Tj
+T*
+(- Why: Centralizes dashboard actions into one servlet and uses redirect-after-post to prevent) Tj
+T*
+(form re-submission.) Tj
+T*
+(? `src/main/java/com/acebank/lite/controllers/Login.java`) Tj
+T*
+(- Logic: Validates credentials via service, sets session attributes, loads transactions.) Tj
+T*
+(- Why: Uses service for authentication and session priming so UI renders immediately with) Tj
+T*
+(balance and history.) Tj
+T*
+(? `src/main/java/com/acebank/lite/controllers/SignUp.java`) Tj
+T*
+(- Logic: Collects sign-up info, calls service to register, starts session.) Tj
+T*
+(- Why: Keeps password hashing and account creation in the service layer for consistency and) Tj
+T*
+(security.) Tj
+T*
+(? `src/main/java/com/acebank/lite/controllers/Loan.java`) Tj
+T*
+(- Logic: GET pre-fills loan form; POST validates inputs, calculates interest rate, stores) Tj
+T*
+(request via service.) Tj
+T*
+(- Why: Separates request validation and business logic \(interest calculation\) before DB insert.) Tj
+T*
+ET
+endstream
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 3 0 R /Resources << /Font << /F1 13 0 R >> >> >>
+endobj
+5 0 obj
+<< /Length 3305 >>
+stream
+BT
+/F1 11 Tf
+14 TL
+40 802 Td
+(? `src/main/java/com/acebank/lite/controllers/LoansServlet.java`) Tj
+T*
+(- Logic: Auth guard and forwards to loan options page.) Tj
+T*
+(- Why: Keeps loan view routing explicit and secure.) Tj
+T*
+(? `src/main/java/com/acebank/lite/controllers/Deposit.java`) Tj
+T*
+(- Logic: Handles deposit action by calling service and updating session balance.) Tj
+T*
+(- Why: Direct deposit endpoint can be used by forms or API-like calls separate from dashboard) Tj
+T*
+(flow.) Tj
+T*
+(? `src/main/java/com/acebank/lite/controllers/ForgotPasswordServlet.java`) Tj
+T*
+(- Logic: Generates password reset link via service and redirects with status.) Tj
+T*
+(- Why: Uses token-based reset for security \(no direct password reset without token\).) Tj
+T*
+(? `src/main/java/com/acebank/lite/controllers/ResetPasswordServlet.java`) Tj
+T*
+(- Logic: Validates token + new password and updates password via service.) Tj
+T*
+(- Why: Enforces secure reset logic and token expiration in service/DAO.) Tj
+T*
+(? `src/main/java/com/acebank/lite/controllers/Logout.java`) Tj
+T*
+(- Logic: Invalidates session and redirects to index.) Tj
+T*
+(- Why: Prevents reuse of session after logout.) Tj
+T*
+(? `src/main/java/com/acebank/lite/controllers/ErrorHandler.java`) Tj
+T*
+(- Logic: Central error handler mapping HTTP error codes to a friendly message.) Tj
+T*
+(- Why: Gives consistent error UI and avoids exposing internal details.) Tj
+T*
+() Tj
+T*
+(**Legacy/Prototype Controllers \(Likely Unused or Older Flow\)**) Tj
+T*
+(? `src/main/java/com/acebank/lite/controllers/LoginServlet.java`) Tj
+T*
+(? `src/main/java/com/acebank/lite/controllers/LogoutServlet.java`) Tj
+T*
+(? `src/main/java/com/acebank/lite/controllers/DashboardServlet.java`) Tj
+T*
+(? `src/main/java/com/acebank/lite/controllers/ApplyLoanServlet.java`) Tj
+T*
+(- These use `javax.servlet` and simpler flows. They appear to be older prototypes or unused.) Tj
+T*
+(Keep only if you still use those URLs.) Tj
+T*
+() Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(**Service Layer**) Tj
+T*
+(? `src/main/java/com/acebank/lite/service/BankService.java`) Tj
+T*
+(- Interface for core business operations \(auth, transfer, deposit, withdraw, reset, loan\).) Tj
+T*
+(- Why: Enables clean separation and easy future swapping/testing.) Tj
+T*
+(? `src/main/java/com/acebank/lite/service/BankServiceImpl.java`) Tj
+T*
+(- Logic: Central business rules.) Tj
+T*
+(- Key rules and why:) Tj
+T*
+(- Passwords hashed with BCrypt for security.) Tj
+T*
+(- Deposit/withdraw validation prevents invalid amounts.) Tj
+T*
+(- Daily withdrawal limit enforced to reduce risk of rapid loss.) Tj
+T*
+(- Transfers check recipient existence and sender balance to avoid DB errors and give) Tj
+T*
+(user-friendly messages.) Tj
+T*
+(- Token-based password reset to protect accounts.) Tj
+T*
+(- Loan validation ensures required fields are present and valid.) Tj
+T*
+(- Email notifications on signup, transfer, and loan submission for user confirmation and audit) Tj
+T*
+(trail.) Tj
+T*
+() Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(**DAO Layer \(Database Access\)**) Tj
+T*
+(? `src/main/java/com/acebank/lite/dao/BankUserDao.java`) Tj
+T*
+(- Interface of all account, transaction, and password operations.) Tj
+T*
+(- Why: Keeps database logic replaceable and consistent.) Tj
+T*
+(? `src/main/java/com/acebank/lite/dao/BankUserDaoImpl.java`) Tj
+T*
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 5 0 R /Resources << /Font << /F1 13 0 R >> >> >>
+endobj
+7 0 obj
+<< /Length 3060 >>
+stream
+BT
+/F1 11 Tf
+14 TL
+40 802 Td
+(- Logic: Executes SQL using `QueryLoader`.) Tj
+T*
+(- Why: SQL is externalized in YAML for maintainability.) Tj
+T*
+(- Important logic:) Tj
+T*
+(- Uses transactions for deposit, withdraw, and transfer so all steps succeed or roll back.) Tj
+T*
+(- Uses `BALANCE >= ?` checks in SQL to prevent overdraft.) Tj
+T*
+(- Uses reset tokens table for password reset.) Tj
+T*
+(? `src/main/java/com/acebank/lite/dao/LoanDao.java`) Tj
+T*
+(? `src/main/java/com/acebank/lite/dao/LoanDaoImpl.java`) Tj
+T*
+(- Logic: Creates loans table \(if missing\), inserts with details, falls back to minimal insert.) Tj
+T*
+(- Why: Ensures loan request data is stored even when some details are missing.) Tj
+T*
+() Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(**Models \(Data Transfer Objects\)**) Tj
+T*
+(? `src/main/java/com/acebank/lite/models/User.java`: User record; carries signup info and) Tj
+T*
+(hashed password.) Tj
+T*
+(? `src/main/java/com/acebank/lite/models/LoginResult.java`: Minimal user data after login to) Tj
+T*
+(populate session.) Tj
+T*
+(? `src/main/java/com/acebank/lite/models/Transaction.java`: Represents a transaction row.) Tj
+T*
+(? `src/main/java/com/acebank/lite/models/Account.java`: Account record with balance and status.) Tj
+T*
+(? `src/main/java/com/acebank/lite/models/ServiceResponse.java`: Simple success + message) Tj
+T*
+(response for services.) Tj
+T*
+(? `src/main/java/com/acebank/lite/models/AccountRecoveryDTO.java`: DTO for account recovery) Tj
+T*
+(email.) Tj
+T*
+() Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(**Utilities**) Tj
+T*
+(? `src/main/java/com/acebank/lite/util/ConfigKeys.java`) Tj
+T*
+(- Logic: Central constants for config keys.) Tj
+T*
+(- Why: Avoids magic strings and typos.) Tj
+T*
+(? `src/main/java/com/acebank/lite/util/ConfigLoader.java`) Tj
+T*
+(- Logic: Loads config from properties and environment variables.) Tj
+T*
+(- Why: Allows safe deployment on cloud with env vars while keeping local config.) Tj
+T*
+(? `src/main/java/com/acebank/lite/util/ConnectionManager.java`) Tj
+T*
+(- Logic: Singleton DB connection and schema initialization once.) Tj
+T*
+(- Why: Ensures schema exists and avoids repeated initialization costs.) Tj
+T*
+(? `src/main/java/com/acebank/lite/util/DBConnection.java`) Tj
+T*
+(- Logic: Direct connection for loan DAO \(legacy path\).) Tj
+T*
+(- Why: Older helper; ideally merge with `ConnectionManager` for consistency.) Tj
+T*
+(? `src/main/java/com/acebank/lite/util/QueryLoader.java`) Tj
+T*
+(- Logic: Loads SQL from `sql/queries.yaml`.) Tj
+T*
+(- Why: Keeps SQL centralized and readable.) Tj
+T*
+(? `src/main/java/com/acebank/lite/util/MailUtil.java`) Tj
+T*
+(- Logic: Sends SMTP email using config.) Tj
+T*
+(- Why: Central mail feature used across signup, transfers, and resets.) Tj
+T*
+(? `src/main/java/com/acebank/lite/util/PasswordUtil.java`) Tj
+T*
+(- Logic: Hashes and verifies passwords using BCrypt, with a legacy fallback.) Tj
+T*
+(- Why: Strong security with compatibility for older plaintext data.) Tj
+T*
+() Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(**Filter**) Tj
+T*
+(? `src/main/java/com/acebank/lite/filters/AuthFilter.java`) Tj
+T*
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 7 0 R /Resources << /Font << /F1 13 0 R >> >> >>
+endobj
+9 0 obj
+<< /Length 3126 >>
+stream
+BT
+/F1 11 Tf
+14 TL
+40 802 Td
+(- Logic: Blocks access to protected URLs unless session has `accountNumber`.) Tj
+T*
+(- Why: Central security gate instead of repeating login checks in every controller.) Tj
+T*
+() Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(**Resources \(SQL + Config\)**) Tj
+T*
+(? `src/main/resources/sql/queries.yaml`) Tj
+T*
+(- Logic: SQL queries grouped by domain \(`user`, `account`, `transaction`\).) Tj
+T*
+(- Why: Keeps SQL easy to manage and update.) Tj
+T*
+(? `src/main/resources/sql/schema_initializer.sql`) Tj
+T*
+(- Logic: Creates tables if missing.) Tj
+T*
+(- Why: Makes the app self-initializing in dev or new deployments.) Tj
+T*
+(? `src/main/resources/application-dev.properties`) Tj
+T*
+(- Logic: Local DB and SMTP settings.) Tj
+T*
+(- Why: Enables development without hardcoding in Java.) Tj
+T*
+(- Note: Store real secrets in environment variables for production.) Tj
+T*
+() Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(**Core Logic Flows \(Why They Are Used\)**) Tj
+T*
+(? **Login**: Controller calls service, which verifies BCrypt hash, then returns session data.) Tj
+T*
+(- Why: Security and separation of concerns.) Tj
+T*
+(? **Transfer**: Service validates, DAO performs debit + credit + transaction log in one DB) Tj
+T*
+(transaction.) Tj
+T*
+(- Why: Atomicity \(all or nothing\) and data consistency.) Tj
+T*
+(? **Withdraw**: Service enforces daily limit, DAO reduces balance and logs withdrawal.) Tj
+T*
+(- Why: Protects against excessive withdrawals.) Tj
+T*
+(? **Deposit**: DAO updates balance and logs deposit.) Tj
+T*
+(- Why: Ensures audit trail.) Tj
+T*
+(? **Password Reset**: Token stored in DB with expiry, used to verify reset request.) Tj
+T*
+(- Why: Prevents unauthorized password changes.) Tj
+T*
+(? **Loan Apply**: Service validates fields and stores loan request, then notifies user.) Tj
+T*
+(- Why: Ensures correct data before DB write.) Tj
+T*
+() Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(**Viva Questions and Answers \(20\)**) Tj
+T*
+(1. **Q:** Why do we use a service layer?) Tj
+T*
+(**A:** To centralize business logic and avoid duplicating rules in multiple controllers.) Tj
+T*
+(2. **Q:** Why use BCrypt for passwords?) Tj
+T*
+(**A:** It is a strong hashing algorithm with salting and cost factor, resistant to brute force.) Tj
+T*
+(3. **Q:** Why use database transactions in transfer?) Tj
+T*
+(**A:** To ensure debit, credit, and log all succeed together or none do.) Tj
+T*
+(4. **Q:** What is the purpose of `AuthFilter`?) Tj
+T*
+(**A:** It blocks unauthorized access to protected pages using session checks.) Tj
+T*
+(5. **Q:** Why externalize SQL in `queries.yaml`?) Tj
+T*
+(**A:** Easier maintenance and reduces SQL scattered across code.) Tj
+T*
+(6. **Q:** Why validate recipient existence before transfer?) Tj
+T*
+(**A:** To avoid FK errors and provide a clear user message.) Tj
+T*
+(7. **Q:** Why check daily withdrawal limits?) Tj
+T*
+(**A:** To reduce risk of large unexpected withdrawals and enforce bank policy.) Tj
+T*
+(8. **Q:** Why use a reset token instead of emailing passwords?) Tj
+T*
+(**A:** Passwords should never be emailed; reset tokens are safer and time-limited.) Tj
+T*
+(9. **Q:** What is the role of `ServiceResponse`?) Tj
+T*
+ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 9 0 R /Resources << /Font << /F1 13 0 R >> >> >>
+endobj
+11 0 obj
+<< /Length 1750 >>
+stream
+BT
+/F1 11 Tf
+14 TL
+40 802 Td
+(**A:** To return success/failure and a message in a structured way.) Tj
+T*
+(10. **Q:** Why is `ConnectionManager` used?) Tj
+T*
+(**A:** It centralizes DB connections and initializes schema on first use.) Tj
+T*
+(11. **Q:** Why separate DAO from service?) Tj
+T*
+(**A:** DAO focuses on SQL; service focuses on business logic.) Tj
+T*
+(12. **Q:** What does `Transaction` model represent?) Tj
+T*
+(**A:** A row in the TRANSACTIONS table with type, amount, and timestamp.) Tj
+T*
+(13. **Q:** Why use `Optional` in `authenticate`?) Tj
+T*
+(**A:** It makes absence of data explicit and prevents null checks.) Tj
+T*
+(14. **Q:** How does `LoanDaoImpl` ensure table exists?) Tj
+T*
+(**A:** It runs a CREATE TABLE IF NOT EXISTS before inserting.) Tj
+T*
+(15. **Q:** Why are some servlets marked as legacy?) Tj
+T*
+(**A:** They use older login flows and may not be mapped in current routing.) Tj
+T*
+(16. **Q:** How is balance consistency maintained?) Tj
+T*
+(**A:** Updates and logs happen within transactions and validated by SQL constraints.) Tj
+T*
+(17. **Q:** Why use session attributes after login?) Tj
+T*
+(**A:** To avoid re-fetching user data on every request.) Tj
+T*
+(18. **Q:** What happens if email sending fails?) Tj
+T*
+(**A:** The app logs it but continues, ensuring core operation is not blocked.) Tj
+T*
+(19. **Q:** Why do we store password reset tokens in DB?) Tj
+T*
+(**A:** To validate reset requests and enforce expiry securely.) Tj
+T*
+(20. **Q:** Why is `schema_initializer.sql` run?) Tj
+T*
+(**A:** To ensure required tables exist without manual setup.) Tj
+T*
+() Tj
+T*
+(---) Tj
+T*
+() Tj
+T*
+(**Notes**) Tj
+T*
+(? If you want this document updated with frontend explanations or diagrams, tell me which) Tj
+T*
+(sections.) Tj
+T*
+ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 11 0 R /Resources << /Font << /F1 13 0 R >> >> >>
+endobj
+13 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000142 00000 n 
+0000003174 00000 n 
+0000003301 00000 n 
+0000006658 00000 n 
+0000006785 00000 n 
+0000009897 00000 n 
+0000010024 00000 n 
+0000013202 00000 n 
+0000013330 00000 n 
+0000015133 00000 n 
+0000015262 00000 n 
+trailer
+<< /Size 14 /Root 1 0 R >>
+startxref
+15333
+%%EOF

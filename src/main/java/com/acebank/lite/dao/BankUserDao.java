@@ -3,6 +3,7 @@ package com.acebank.lite.dao;
 import com.acebank.lite.models.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
@@ -34,4 +35,14 @@ public interface BankUserDao {
     boolean accountExists(int accountNo) throws SQLException;
 
     BigDecimal getBalance(int accountNo) throws SQLException;
+
+    Optional<Integer> getUserIdByEmail(String email) throws SQLException;
+
+    void savePasswordResetToken(int userId, String token, LocalDateTime expiresAt) throws SQLException;
+
+    Optional<Integer> getUserIdByValidResetToken(String token) throws SQLException;
+
+    boolean updatePasswordByUserId(int userId, String passwordHash) throws SQLException;
+
+    void deletePasswordResetToken(String token) throws SQLException;
 }
